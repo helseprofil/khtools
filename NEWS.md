@@ -1,4 +1,4 @@
-# khtools 1.0.1 (2026-12-01)
+# khtools 1.1.0 (2026-12-01)
 
 Ny configarkitektur
 
