@@ -1,6 +1,4 @@
-# khtools (development version)
-
-NB: Denne utviklingsversjonen introduserer ny configinfrastruktur for KH-produksjonsapparatet. Endringene skal ikke tas inn i main før khfunctions, qualcontrol, orgdata og backend er tilpasset den nye strukturen.
+# khtools 1.0.1 (2026-12-01)
 
 Ny configarkitektur
 
