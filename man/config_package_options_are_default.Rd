@@ -7,8 +7,7 @@
 config_package_options_are_default(
   package,
   dynamic_options = list(),
-  repo = "helseprofil/backend",
-  branch = "main"
+  config_branch = "main"
 )
 }
 \arguments{
@@ -16,9 +15,8 @@ config_package_options_are_default(
 
 \item{dynamic_options}{Navngitt liste med funksjoner uten argumenter.}
 
-\item{repo}{GitHub-repository på formatet "owner/repository".}
-
-\item{branch}{Branch i GitHub-repository.}
+\item{config_branch}{Branch i GitHub-repositoryet \code{helseprofil/backend}
+som configfilene skal leses fra.}
 }
 \value{
 En logisk verdi. \code{TRUE} dersom aktive options er identiske

@@ -1,5 +1,29 @@
 # config_get_options -------------------------------------------------------
 
+test_that("config_get_options bruker config_branch", {
+  config_url <- NULL
+  
+  mockery::stub(
+    config_get_options,
+    "yaml::yaml.load_file",
+    function(path) {
+      config_url <<- path
+      list(year = 2026)
+    }
+  )
+  
+  config_get_options(
+    config_files = c(khfunctions = "config-khfunctions.yml"),
+    config_branch = "testbranch"
+  )
+  
+  testthat::expect_identical(
+    config_url,
+    "https://raw.githubusercontent.com/helseprofil/backend/testbranch/config/config-khfunctions.yml"
+  )
+})
+
+
 test_that("config_get_options slår sammen global og pakkespesifikk config", {
   mock_yaml <- function(path) {
     if(grepl("config-globals.yml$", path)) {
@@ -162,8 +186,7 @@ test_that("config_load_package_options setter arkitektur og pakkeoptions", {
   
   mock_get_options <- function(config_files,
                                dynamic_options = list(),
-                               repo = "helseprofil/backend",
-                               branch = "main") {
+                               config_branch = .khtools_config_branch) {
     if (identical(
       unname(config_files),
       "config-arkitektur.yml"
@@ -271,8 +294,7 @@ test_that("config_load_package_options beholder eksisterende pakkeoptions uten o
   
   mock_get_options <- function(config_files,
                                dynamic_options = list(),
-                               repo = "helseprofil/backend",
-                               branch = "main") {
+                               config_branch = .khtools_config_branch) {
     if (identical(
       unname(config_files),
       "config-arkitektur.yml"
@@ -341,8 +363,7 @@ test_that("config_load_package_options overskriver pakkeoptions med overwrite", 
   
   mock_get_options <- function(config_files,
                                dynamic_options = list(),
-                               repo = "helseprofil/backend",
-                               branch = "main") {
+                               config_branch = .khtools_config_branch) {
     if (identical(
       unname(config_files),
       "config-arkitektur.yml"
@@ -502,8 +523,7 @@ test_that("config_package_options_are_default returnerer TRUE når options match
   
   mock_get_options <- function(config_files,
                                dynamic_options = list(),
-                               repo = "helseprofil/backend",
-                               branch = "main") {
+                               config_branch = .khtools_config_branch) {
     if (identical(
       unname(config_files),
       "config-arkitektur.yml"
@@ -568,8 +588,7 @@ test_that("config_package_options_are_default returnerer FALSE når options avvi
   
   mock_get_options <- function(config_files,
                                dynamic_options = list(),
-                               repo = "helseprofil/backend",
-                               branch = "main") {
+                               config_branch = .khtools_config_branch) {
     if (identical(
       unname(config_files),
       "config-arkitektur.yml"
@@ -639,8 +658,7 @@ test_that("config_package_options_are_default inkluderer dynamiske options", {
   
   mock_get_options <- function(config_files,
                                dynamic_options = list(),
-                               repo = "helseprofil/backend",
-                               branch = "main") {
+                               config_branch = .khtools_config_branch) {
     if (identical(
       unname(config_files),
       "config-arkitektur.yml"
@@ -782,5 +800,39 @@ test_that("package_update_available returnerer FALSE når pakken ikke er install
     package_update_available(
       "en_pakke_som_helt_sikkert_ikke_finnes"
     )
+  )
+})
+
+test_that("package_update_available bruker package_branch", {
+  description_url <- NULL
+  
+  mockery::stub(
+    package_update_available,
+    "utils::packageDescription",
+    function(...) {
+      list(Version = "1.2.0")
+    }
+  )
+  
+  mockery::stub(
+    package_update_available,
+    "readLines",
+    function(con, ...) {
+      description_url <<- con
+      c(
+        "Package: khfunctions",
+        "Version: 1.3.0"
+      )
+    }
+  )
+  
+  package_update_available(
+    package = "khfunctions",
+    package_branch = "testbranch"
+  )
+  
+  testthat::expect_identical(
+    description_url,
+    "https://raw.githubusercontent.com/helseprofil/khfunctions/testbranch/DESCRIPTION"
   )
 })

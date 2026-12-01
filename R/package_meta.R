@@ -14,8 +14,8 @@
 #' @param config_files Navngitt tegnvektor. Verdiene er configfilnavn og
 #'   navnene er prefixene som skal brukes.
 #' @param dynamic_options Navngitt liste med funksjoner uten argumenter.
-#' @param repo GitHub-repository på formatet "owner/repository".
-#' @param branch Branch i GitHub-repository.
+#' @param config_branch Branch i GitHub-repositoryet `helseprofil/backend`
+#'   som configfilene skal leses fra.
 #'
 #' @return Navngitt liste med ferdige optionnavn og verdier.
 #'
@@ -31,8 +31,7 @@
 #' }
 #'
 #' @export
-config_get_options <- function(config_files, dynamic_options = list(), 
-                               repo = "helseprofil/backend", branch = "main"){
+config_get_options <- function(config_files, dynamic_options = list(), config_branch = "main"){
   
   if(!is.character(config_files) || !length(config_files) ||
      is.null(names(config_files)) || any(!nzchar(names(config_files))) || 
@@ -49,7 +48,7 @@ config_get_options <- function(config_files, dynamic_options = list(),
     stop("'dynamic_options' m\u00e5 v\u00e6re en navngitt liste med funksjoner.", call. = FALSE)
   }
   
-  root_url <- sprintf("https://raw.githubusercontent.com/%s/%s/config/", repo, branch)
+  root_url <- sprintf("https://raw.githubusercontent.com/helseprofil/backend/%s/config/", config_branch)
   opts <- list()
   
   for (i in seq_along(config_files)) {
@@ -137,8 +136,7 @@ build_paths <- function(paths, parent = NULL) {
 config_load_package_options <- function(package = NULL,
                                         config_files = NULL,
                                         dynamic_options = list(), 
-                                        repo = "helseprofil/backend", 
-                                        branch = "main", 
+                                        config_branch = "main", 
                                         overwrite = FALSE){
   
   if(is.null(config_files) == is.null(package)) {
@@ -147,8 +145,7 @@ config_load_package_options <- function(package = NULL,
   
   if (!is.null(package)){
     architecture_options <- config_get_options(config_files = c(kh = "config-arkitektur.yml"),
-                                               repo = repo,
-                                               branch = branch)
+                                               config_branch = config_branch)
     architecture_options[["kh.dim.tab"]] <- get_all_tabdims(architecture_options[["kh.paths"]]$database$khelsa)
     package_opts <- architecture_options[["kh.package_opts"]][[package]]
     package_options <- list()
@@ -156,8 +153,7 @@ config_load_package_options <- function(package = NULL,
     if(length(package_opts)){
       package_config_files <- stats::setNames(package_opts, rep(package, length(package_opts)))
       package_options <- config_get_options(config_files = package_config_files,
-                                            repo = repo,
-                                            branch = branch)
+                                            config_branch = config_branch)
     }
     
     for(option_name in names(dynamic_options)) {
@@ -178,8 +174,7 @@ config_load_package_options <- function(package = NULL,
     
   opts <- config_get_options(config_files = config_files,
                              dynamic_options = dynamic_options,
-                             repo = repo,
-                             branch = branch)
+                             config_branch = config_branch)
 
   if(isTRUE(overwrite)) {
     options(opts)
@@ -204,27 +199,26 @@ config_load_package_options <- function(package = NULL,
 #'
 #' @param package Pakkenavn.
 #' @param dynamic_options Navngitt liste med funksjoner uten argumenter.
-#' @param repo GitHub-repository på formatet "owner/repository".
-#' @param branch Branch i GitHub-repository.
+#' @param config_branch Branch i GitHub-repositoryet `helseprofil/backend`
+#'   som configfilene skal leses fra.
 #'
 #' @return En logisk verdi. `TRUE` dersom aktive options er identiske
 #'   med ferske defaults, ellers `FALSE`.
 #'
 #' @export
 config_package_options_are_default <- function(package, 
-                                        dynamic_options = list(),
-                                        repo = "helseprofil/backend",
-                                        branch = "main"){
+                                               dynamic_options = list(),
+                                               config_branch = "main"){
   
   default_options <- config_get_options(config_files = c(kh = "config-arkitektur.yml"), 
-                                        repo = repo, branch = branch)
+                                        config_branch = config_branch)
   default_options[["kh.dim.tab"]] <- get_all_tabdims(default_options[["kh.paths"]]$database$khelsa)
   package_opts <- default_options[["kh.package_opts"]][[package]]
   
   if(length(package_opts)){
     package_config_files <- stats::setNames(package_opts, rep(package, length(package_opts)))
     package_options <- config_get_options(config_files = package_config_files,
-                                          repo = repo, branch = branch)
+                                          config_branch = config_branch)
     default_options <- c(default_options, package_options)
   }
   
@@ -242,14 +236,14 @@ config_package_options_are_default <- function(package,
 #' @keywords internal
 #' @noRd
 package_update_available <- function(package, 
-                                     branch = "main", 
+                                     package_branch = "main", 
                                      owner = "helseprofil"){
   description <- suppressWarnings(utils::packageDescription(package))
   if(length(description) == 1L && is.na(description)) return(FALSE)
   
   installed_version <- description[["Version"]]
   if(is.null(installed_version)) return(FALSE)
-  desc_url <- sprintf("https://raw.githubusercontent.com/%s/%s/%s/DESCRIPTION", owner, package, branch)
+  desc_url <- sprintf("https://raw.githubusercontent.com/%s/%s/%s/DESCRIPTION", owner, package, package_branch)
   
   txt <- tryCatch(readLines(desc_url, warn = FALSE), error = function(e) NULL)
   if(is.null(txt)) return(FALSE)
@@ -260,16 +254,17 @@ package_update_available <- function(package,
 
 #' @title config_check_package_update
 #' @param package Pakkenavn.
-#' @param branch GitHub-branchen som skal sjekkes.
+#' @param package_branch Branch i pakkens eget GitHub-repository som skal
+#'   sjekkes for en nyere versjon.
 #' @param owner GitHub-organisasjon eller bruker som eier repositoryet.
 #' @description Gir brukeren anledning til å oppdatere pakker dersom ny versjon foreligger
 #' @export
 config_check_package_update <- function(package, 
-                                        branch = "main", 
+                                        package_branch = "main", 
                                         owner = "helseprofil") {
   
   if(interactive() && 
-     package_update_available(package = package, branch = branch, owner = owner)){
+     package_update_available(package = package, package_branch = package_branch, owner = owner)){
     
     x <- utils::menu(title = sprintf("Update %s now?", package),
                      choices = c("Yes", "No")
@@ -281,7 +276,7 @@ config_check_package_update <- function(package,
       )
       packageStartupMessage(
         sprintf('remotes::install_github("%s/%s@%s")',
-                owner, package, branch))
+                owner, package, package_branch))
     }
   }
   

@@ -7,8 +7,7 @@
 config_get_options(
   config_files,
   dynamic_options = list(),
-  repo = "helseprofil/backend",
-  branch = "main"
+  config_branch = "main"
 )
 }
 \arguments{
@@ -17,9 +16,8 @@ navnene er prefixene som skal brukes.}
 
 \item{dynamic_options}{Navngitt liste med funksjoner uten argumenter.}
 
-\item{repo}{GitHub-repository på formatet "owner/repository".}
-
-\item{branch}{Branch i GitHub-repository.}
+\item{config_branch}{Branch i GitHub-repositoryet \code{helseprofil/backend}
+som configfilene skal leses fra.}
 }
 \value{
 Navngitt liste med ferdige optionnavn og verdier.

@@ -8,8 +8,7 @@ config_load_package_options(
   package = NULL,
   config_files = NULL,
   dynamic_options = list(),
-  repo = "helseprofil/backend",
-  branch = "main",
+  config_branch = "main",
   overwrite = FALSE
 )
 }
@@ -21,9 +20,8 @@ navnene er prefixene som skal brukes.}
 
 \item{dynamic_options}{Navngitt liste med funksjoner uten argumenter.}
 
-\item{repo}{GitHub-repository på formatet "owner/repository".}
-
-\item{branch}{Branch i GitHub-repository.}
+\item{config_branch}{Branch i GitHub-repositoryet \code{helseprofil/backend}
+som configfilene skal leses fra.}
 
 \item{overwrite}{Skal eksisterende options overskrives?}
 }

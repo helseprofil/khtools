@@ -4,12 +4,17 @@
 \alias{config_check_package_update}
 \title{config_check_package_update}
 \usage{
-config_check_package_update(package, branch = "main", owner = "helseprofil")
+config_check_package_update(
+  package,
+  package_branch = "main",
+  owner = "helseprofil"
+)
 }
 \arguments{
 \item{package}{Pakkenavn.}
 
-\item{branch}{GitHub-branchen som skal sjekkes.}
+\item{package_branch}{Branch i pakkens eget GitHub-repository som skal
+sjekkes for en nyere versjon.}
 
 \item{owner}{GitHub-organisasjon eller bruker som eier repositoryet.}
 }
