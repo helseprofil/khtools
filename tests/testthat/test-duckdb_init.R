@@ -50,7 +50,7 @@ test_that("duckdb_init setter temp_directory under databasepath", {
   temp_dir <- DBI::dbGetQuery(con, "SELECT current_setting('temp_directory') AS temp_directory")$temp_directory[[1L]]
   
   expect_equal(fs::path_norm(temp_dir),
-               fs::path_norm(file.path(path, "temp"))
+               fs::path_norm(file.path(path, "test_temp_dir_temp"))
   )
   khtools::duckdb_shutdown(con)
 })
@@ -72,7 +72,7 @@ test_that("duckdb_clean håndterer lukket connection", {
   con <- khtools::duckdb_init("test_clean_closed", mem_limit_gb = 1, path = path)
   khtools::duckdb_disconnect(con)
   expect_no_error(khtools::duckdb_clean(con))
-  con <- khtools::duckdb_connect(dbname = "test_clean_closed",mem_limit_gb = 1, path = path)
+  con <- khtools::duckdb_connect(dbname = "test_clean_closed", mem_limit_gb = 1, path = path)
   khtools::duckdb_shutdown(con)
 })
 
@@ -87,7 +87,7 @@ test_that("duckdb_shutdown sletter databasefilen og tempmappen", {
   path <- withr::local_tempdir()
   con <- khtools::duckdb_init(dbname = "test_delete", mem_limit_gb = 1, path = path)
   dbfile <- DBI::dbGetInfo(con)$dbname
-  temp_dir <- file.path(path, "temp")
+  temp_dir <- file.path(path, "test_delete_temp")
   expect_true(file.exists(dbfile))
   expect_true(fs::dir_exists(temp_dir))
   khtools::duckdb_shutdown(con)
@@ -184,7 +184,7 @@ test_that("duckdb_disconnect beholder databasefilen og tempmappen", {
   path <- withr::local_tempdir()
   con <- khtools::duckdb_init(dbname = "test_disconnect_keeps_file", mem_limit_gb = 1, path = path)
   dbfile <- DBI::dbGetInfo(con)$dbname
-  temp_dir <- file.path(path, "temp")
+  temp_dir <- file.path(path, "test_disconnect_keeps_file_temp")
   expect_true(fs::file_exists(dbfile))
   expect_true(fs::dir_exists(temp_dir))
   khtools::duckdb_disconnect(con)
