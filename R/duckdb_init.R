@@ -19,11 +19,9 @@ duckdb_init <- function(dbname = NULL, path = NULL, mem_limit_gb = NULL){
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = db)
   invisible(DBI::dbExecute(con, sprintf("SET memory_limit = '%sGB'", mem_limit_gb)))
   
-  temp_dir <- file.path(duckdir, paste0(dbname, "_temp"))
-  if(fs::dir_exists(temp_dir)) fs::dir_delete(temp_dir)
-  fs::dir_create(temp_dir)
-  DBI::dbExecute(con, sprintf("SET temp_directory = %s", 
-                              sql_quote_S(con, temp_dir)))
+  # Midlertidig workaround for Roaring-korrupsjon i DuckDB R 2.0.1 på Windows.
+  # Fjernes når feilen er rettet i DuckDB.
+  invisible(DBI::dbExecute(con, "SET disabled_compression_methods = 'roaring'"))
   
   tabs <- duckdb_get_tables(con = con)
   for(i in seq_along(tabs)){
@@ -78,14 +76,11 @@ duckdb_connect <- function(dbname = NULL, path = NULL, mem_limit_gb = NULL) {
     }
   }, add = TRUE)
   
-  invisible(
-    DBI::dbExecute(con, sprintf("SET memory_limit = '%sGB'", mem_limit_gb))
-  )
+  invisible(DBI::dbExecute(con, sprintf("SET memory_limit = '%sGB'", mem_limit_gb)))
   
-  temp_dir <- file.path(dirname(db), paste0(dbname, "_temp"))
-  fs::dir_create(temp_dir)
-  invisible(DBI::dbExecute(con, sprintf("SET temp_directory = %s",
-                                        sql_quote_S(con, temp_dir))))
+  # Midlertidig workaround for Roaring-korrupsjon i DuckDB R 2.0.1 på Windows.
+  # Fjernes når feilen er rettet i DuckDB.
+  invisible(DBI::dbExecute(con, "SET disabled_compression_methods = 'roaring'"))
   
   connected <- TRUE
   con
