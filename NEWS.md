@@ -1,3 +1,5 @@
+# khtools (development version)
+
 # khtools 1.1.0 (2026-12-08)
 
 ## Ikke-bakoverkompatible endringer
