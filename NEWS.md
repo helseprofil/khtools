@@ -1,5 +1,14 @@
 # khtools (development version)
 
+## Ny eller endret funksjonalitet
+- `duckdb_merge_tables` har fått et .silent-argument, for å kunne la være å vise sammendraget om det ikke ønskes.
+- `pq_read` (med `read_pq`-alias) har fått et cols-argument, for å kunne lese bare noen kolonner
+- ny funksjon `pq_info` leser metadata for en parquet-fil og returnerer en liste med relevant informasjon 
+
+## Andre endringer
+- Oppdatert tester og dokumentasjon
+- 
+
 # khtools 1.1.0 (2026-12-08)
 
 ## Ikke-bakoverkompatible endringer

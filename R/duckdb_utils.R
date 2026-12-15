@@ -38,9 +38,12 @@ duckdb_ensure_columns <- function(con, table, cols){
 #' @param mergefrom tabellen det skal merges fra
 #' @param join_cols kolonner som skal brukes som join-nøkler
 #' @param result resultattabell. Default er `mergeto`
+#' @param .silent deaktiverer printing av resultatsammendrag
 #' @family duckdb
 #' @export
-duckdb_merge_tables <- function(con, mergeto, mergefrom, join_cols = NULL, result = NULL){
+duckdb_merge_tables <- function(con, mergeto, mergefrom, 
+                                join_cols = NULL, result = NULL,
+                                .silent = getOption("khtools.silent", FALSE)){
   if(is.null(result)) result <- mergeto 
   if(identical(result, mergefrom)) stop("'result' kan ikke v\u00e6re identisk med 'mergefrom'")
   if(is.null(join_cols)) stop("join_cols m\u00e5 spesifiseres. Automatisk valg av felles kolonner er ikke sikkert da verdikolonner kan finnes i begge tabeller.")
@@ -86,7 +89,8 @@ duckdb_merge_tables <- function(con, mergeto, mergefrom, join_cols = NULL, resul
   msg(
     sprintf(
       "\n- Merger %s til %s\n-- Nye kolonner: %s\n-- Join-kolonner: %s\n-- Resultattabell: %s",
-      mergefrom, mergeto, paste(new_cols, collapse = ", "), paste(join_cols, collapse = ", "), result)
+      mergefrom, mergeto, paste(new_cols, collapse = ", "), paste(join_cols, collapse = ", "), result),
+    .silent = .silent
   )
   
   if(identical(result, mergeto)){

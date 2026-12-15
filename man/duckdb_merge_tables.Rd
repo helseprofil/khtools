@@ -4,7 +4,14 @@
 \alias{duckdb_merge_tables}
 \title{duckdb_merge_tables}
 \usage{
-duckdb_merge_tables(con, mergeto, mergefrom, join_cols = NULL, result = NULL)
+duckdb_merge_tables(
+  con,
+  mergeto,
+  mergefrom,
+  join_cols = NULL,
+  result = NULL,
+  .silent = getOption("khtools.silent", FALSE)
+)
 }
 \arguments{
 \item{con}{db connection}
@@ -16,6 +23,8 @@ duckdb_merge_tables(con, mergeto, mergefrom, join_cols = NULL, result = NULL)
 \item{join_cols}{kolonner som skal brukes som join-nøkler}
 
 \item{result}{resultattabell. Default er \code{mergeto}}
+
+\item{.silent}{deaktiverer printing av resultatsammendrag}
 }
 \description{
 Merger nye kolonner fra én tabell inn i en annen.
