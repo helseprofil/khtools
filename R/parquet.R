@@ -7,7 +7,11 @@
 #' @export
 pq_read <- function(path, cols = NULL){
   pq_check(path)
-  data.table::setDT(arrow::read_parquet(path, col_select = cols))
+  if(is.null(cols)){
+    data.table::setDT(arrow::read_parquet(path))
+  } else {
+    data.table::setDT(arrow::read_parquet(path, col_select = cols))
+  }
 }
 
 #' @rdname pq_read
