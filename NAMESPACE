@@ -32,6 +32,7 @@ export(pq_info)
 export(pq_read)
 export(read_pq)
 export(sql_quote_I)
+export(sql_quote_L)
 export(sql_quote_S)
 importFrom(data.table,
   ":=",

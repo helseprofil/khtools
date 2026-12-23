@@ -16,6 +16,7 @@ DBI::dbQuoteString
 }
 \seealso{
 Other sql:
-\code{\link[=sql_quote_I]{sql_quote_I()}}
+\code{\link[=sql_quote_I]{sql_quote_I()}},
+\code{\link[=sql_quote_L]{sql_quote_L()}}
 }
 \concept{sql}

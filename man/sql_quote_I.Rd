@@ -16,6 +16,7 @@ DBI::dbQuoteIdentifier
 }
 \seealso{
 Other sql:
+\code{\link[=sql_quote_L]{sql_quote_L()}},
 \code{\link[=sql_quote_S]{sql_quote_S()}}
 }
 \concept{sql}
