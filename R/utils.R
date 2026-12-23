@@ -43,3 +43,13 @@ sql_quote_I <- function(con, x){
 sql_quote_S <- function(con, x){
   DBI::dbQuoteString(con, x)
 }
+
+#' @title sql_quote_L
+#' @description DBI::dbQuoteLiteral
+#' @param con db connection
+#' @param x object to quote as SQL-expression
+#' @family sql
+#' @export
+sql_quote_L <- function(con, x){
+  as.character(DBI::dbQuoteLiteral(con, x))
+}
